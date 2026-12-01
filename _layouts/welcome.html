@@ -139,10 +139,8 @@
     </div>
     {% if page.image %}
     <aside>
-        <img class="col1img" src="{{ page.image }}" />
-        {% if page.imgcredit %}
-        <div class="imgcredit">{{ page.imgcredit }}</div>
-        {% endif %}
+        <img id="mainimg" class="col1img" src="{{ page.image }}" />
+        <div id="mainimgcredit" class="imgcredit">{{ page.imgcredit | default: '' }}</div>
     </aside>
     <main>
         <h2>Announcements:</h2>
@@ -258,6 +256,37 @@
 
         window.addEventListener("load", getQuizPw);
 
+        {% endif %}
+
+        {% if page.flyers %}
+        // Begin flyer support
+
+        const g_image = {{ page.image | jsonify }};
+        const g_imgcredit = {{page.imgcredit | jsonify }};
+
+        const g_flyers = {{ page.flyers | jsonify }}.split(',').map(s => s.trim()).filter(Boolean);
+        let g_currentFlyer = g_flyers.length; // Indicates the regular image.
+
+        function changeFlyer() {
+            console.log("Change flyer");
+            ++g_currentFlyer;
+            if (g_currentFlyer > g_flyers.length) {
+                g_currentFlyer = 0;
+            }
+
+            if (g_currentFlyer == g_flyers.length) { // The regular image
+                document.getElementById("mainimg").src = g_image;
+                document.getElementById("mainimgcredit").textContent = g_imgcredit;
+            }
+            else {
+                document.getElementById("mainimg").src = g_flyers[g_currentFlyer];
+                document.getElementById("mainimgcredit").textContent = '';
+            }
+        }
+
+        const flyerTimer = setInterval(changeFlyer, 15000);        
+
+        // End flyer support
         {% endif %}
 
 </script>
